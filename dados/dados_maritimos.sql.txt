@@ -1,0 +1,30 @@
+-- Criação da tabela
+CREATE TABLE public.rotas_maritimas (
+    id SERIAL PRIMARY KEY,
+    nome_rota TEXT,
+    geom geometry(LineString, 4326),
+    origem TEXT,
+    destino TEXT,
+    tipo_navio TEXT,
+    distancia_km NUMERIC(10,2)
+);
+
+-- Inserção de exemplo
+INSERT INTO public.rotas_maritimas (nome_rota, geom)
+VALUES (
+    'Rota OpenCPN',
+    ST_SetSRID(
+        ST_GeomFromText(
+            'LINESTRING(78.76 57.15, -23.84 77.20, -79.67 37.03)'
+        ),
+        4326
+    )
+);
+
+-- Cálculo da distância
+UPDATE public.rotas_maritimas
+SET distancia_km =
+    ST_Length(ST_Transform(geom, 3857)) / 1000;
+
+-- Consulta final
+SELECT * FROM public.rotas_maritimas;
